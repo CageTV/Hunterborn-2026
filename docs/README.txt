@@ -58,6 +58,7 @@ Every option is the same Hunterborn global variable the SkyUI menu wrote, so the
 WHEN THINGS TAKE EFFECT
 -----------------------
 The SkyUI menu did its real work when it closed (adding and removing powers and perks, rebuilding the animals' loot lists, restocking hunting knives).
+Knives at merchants is also checked on every game load: if it is above None and Lucan in Riverwood holds no hunting knife, the merchants are restocked once.
 These pages do the same: they list what will happen at the top, and run it once you have closed the menu and the game is idle.
 
 Your choices are kept in Data/SKSE/Plugins/HunterbornNative/settings.ini and applied on every game load, so they follow you to a new character. The first

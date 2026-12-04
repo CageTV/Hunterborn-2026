@@ -97,6 +97,24 @@ namespace Actions
 			return perk && player && player->HasPerk(perk);
 		}
 
+		// Lucan (Riverwood) is on the Major merchant list; if he holds none of the hunting knives, the merchants were never stocked in this save.
+		bool ProbeMerchantHasKnife()
+		{
+			auto* lucan = RE::TESForm::LookupByID<RE::Actor>(0x13487);
+			auto* knives = Form<RE::BGSListForm>(0x007420);
+			if (!lucan || !knives) {
+				return true;  // cannot tell: do nothing
+			}
+			const auto inv = lucan->GetInventoryCounts([](RE::TESBoundObject& a_obj) { return a_obj.IsWeapon(); });
+			for (auto* form : knives->forms) {
+				auto* obj = form ? form->As<RE::TESBoundObject>() : nullptr;
+				if (obj && inv.contains(obj)) {
+					return true;
+				}
+			}
+			return false;
+		}
+
 		// The work the MCM did in OnConfigClose, in the same order.
 		void Run(unsigned a_flags)
 		{
@@ -133,6 +151,13 @@ namespace Actions
 				Call(main, "_ds_hb_knives", "SetKnifeSales", 0);  // this prevents accidentally adding stock
 				const int sales = static_cast<int>(G("gKnifeSales"));
 				if (sales > 0) {
+					Call(main, "_ds_hb_knives", "SetKnifeSales", sales);
+				}
+			}
+			if (a_flags & ActKnifeStock) {
+				const int sales = static_cast<int>(G("gKnifeSales"));
+				if (sales > 0 && !ProbeMerchantHasKnife()) {
+					SKSE::log::info("The merchants hold no hunting knives although Knives at merchants is {}: restocking them", sales);
 					Call(main, "_ds_hb_knives", "SetKnifeSales", sales);
 				}
 			}
