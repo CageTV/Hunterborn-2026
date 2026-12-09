@@ -31,6 +31,8 @@ namespace Actions
 		std::mutex mu;
 		unsigned   pending = 0;
 		float      quiet = 0.0f;  // seconds to wait before running
+		bool       knifeDeferred = false;  // knife stocking was asked for before Hunterborn was running: redo it once it is
+		float      knifeWait = 0.0f;
 
 		template <class T>
 		T* Form(unsigned a_id)
@@ -138,6 +140,9 @@ namespace Actions
 				return;
 			}
 			if (!Active()) {
+				if (a_flags & (ActKnifeSales | ActKnifeStock)) {
+					knifeDeferred = true;
+				}
 				return;
 			}
 			auto* main = MainQuest();
@@ -294,6 +299,15 @@ namespace Actions
 	{
 		WatchStart(a_dt);
 		AutoStart(a_dt);
+		if (knifeDeferred && Active()) {
+			knifeWait += a_dt;
+			if (knifeWait > 20.0f) {  // give StartHunterborn time to set up its merchant lists
+				knifeDeferred = false;
+				knifeWait = 0.0f;
+				SKSE::log::info("Hunterborn is running now: stocking the merchants with hunting knives that were skipped before");
+				Queue(ActKnifeSales);
+			}
+		}
 		unsigned run = 0;
 		{
 			std::lock_guard lock(mu);

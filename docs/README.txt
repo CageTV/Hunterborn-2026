@@ -145,3 +145,4 @@ licensed (see LICENSE.txt). Hunterborn's meshes, textures and sounds come from t
 GiraPomba: the "Hunterborn Animations integration" scripts are theirs merged with the Hunterborn 2026 scripts, with one change of their animation script (the
 bare-hands animations and the carry poses by size); credit is also in each script's header. The Animallica lore lists were read from Animallica's own plugins
 (Animallica, its Lore Friendly edition and the Lore Edition Redux, by their authors).
+If the knife stocking had to be skipped because Hunterborn was not running yet (a new game), it is done once Hunterborn is running.
